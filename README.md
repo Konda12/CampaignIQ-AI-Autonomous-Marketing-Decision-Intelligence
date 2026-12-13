@@ -32,6 +32,16 @@ The downloader retrieves the public challenge CSV, SQLite databases and campaign
 - `tests/` — unit tests for guardrails, allocation caps and metric helpers.
 - `.github/workflows/tests.yml` — automated unit tests on pushes and pull requests.
 
+## Synthetic regression tests
+
+Original synthetic allocator scenarios are stored in `tests/fixtures/synthetic_campaign_cases.json` and documented in `evaluation/SYNTHETIC_TESTS.md`. Run them with:
+
+```bash
+python -m unittest discover -s tests -p 'test_synthetic_cases.py' -v
+```
+
+These tests are separate from the official HackerRank sample and scored requests. They test allocator behavior only; they do not validate source-data joins or the end-to-end agent.
+
 ## Next required step
 
 Inspect the actual release databases and implement source-specific joins and field mappings. The schema report and sample rows are needed to do this safely. Only after that adapter is validated should the engine allocate money and generate final per-case rationales, creative recommendations and comparison findings.
