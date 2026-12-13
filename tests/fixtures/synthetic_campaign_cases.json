@@ -1,0 +1,260 @@
+{
+  "note": "Synthetic regression scenarios authored for CampaignIQ. These are not official HackerRank cases or evidence.",
+  "defaults": {
+    "objective": "cost_per_outcome",
+    "increment_usd": 1
+  },
+  "cases": [
+    {
+      "id": "SYN-001",
+      "name": "Lowest CPA receives spend first",
+      "budget_usd": 40,
+      "candidates": [
+        {
+          "ad_variant_id": "ad-low",
+          "scope_id": "scope-a",
+          "eligible": true,
+          "secondary_meets_limit": true,
+          "primary_value": 2,
+          "max_additional_usd": 30,
+          "scope_cap_usd": 30,
+          "ad_cap_usd": 30
+        },
+        {
+          "ad_variant_id": "ad-high",
+          "scope_id": "scope-a",
+          "eligible": true,
+          "secondary_meets_limit": true,
+          "primary_value": 4,
+          "max_additional_usd": 100,
+          "scope_cap_usd": 100,
+          "ad_cap_usd": 100
+        }
+      ],
+      "expected": [
+        {
+          "ad_variant_id": "ad-high",
+          "scope": {
+            "scope_id": "scope-a"
+          },
+          "allocation_usd": 10
+        },
+        {
+          "ad_variant_id": "ad-low",
+          "scope": {
+            "scope_id": "scope-a"
+          },
+          "allocation_usd": 30
+        }
+      ],
+      "unallocated_usd": 0
+    },
+    {
+      "id": "SYN-002",
+      "name": "Net value objective ranks higher value first",
+      "objective": "net_value",
+      "budget_usd": 50,
+      "candidates": [
+        {
+          "ad_variant_id": "ad-value-10",
+          "scope_id": "scope-a",
+          "eligible": true,
+          "secondary_meets_limit": true,
+          "primary_value": 10,
+          "max_additional_usd": 20,
+          "scope_cap_usd": 20,
+          "ad_cap_usd": 20
+        },
+        {
+          "ad_variant_id": "ad-value-5",
+          "scope_id": "scope-a",
+          "eligible": true,
+          "secondary_meets_limit": true,
+          "primary_value": 5,
+          "max_additional_usd": 100,
+          "scope_cap_usd": 100,
+          "ad_cap_usd": 100
+        }
+      ],
+      "expected": [
+        {
+          "ad_variant_id": "ad-value-10",
+          "scope": {
+            "scope_id": "scope-a"
+          },
+          "allocation_usd": 20
+        },
+        {
+          "ad_variant_id": "ad-value-5",
+          "scope": {
+            "scope_id": "scope-a"
+          },
+          "allocation_usd": 30
+        }
+      ],
+      "unallocated_usd": 0
+    },
+    {
+      "id": "SYN-003",
+      "name": "Secondary guardrail blocks otherwise efficient ad",
+      "budget_usd": 25,
+      "candidates": [
+        {
+          "ad_variant_id": "ad-unsafe",
+          "scope_id": "scope-a",
+          "eligible": true,
+          "secondary_meets_limit": false,
+          "primary_value": 1,
+          "max_additional_usd": 25
+        },
+        {
+          "ad_variant_id": "ad-safe",
+          "scope_id": "scope-a",
+          "eligible": true,
+          "secondary_meets_limit": true,
+          "primary_value": 5,
+          "max_additional_usd": 10,
+          "scope_cap_usd": 10,
+          "ad_cap_usd": 10
+        }
+      ],
+      "expected": [
+        {
+          "ad_variant_id": "ad-safe",
+          "scope": {
+            "scope_id": "scope-a"
+          },
+          "allocation_usd": 10
+        }
+      ],
+      "unallocated_usd": 15
+    },
+    {
+      "id": "SYN-004",
+      "name": "Ineligible placement is never funded",
+      "budget_usd": 20,
+      "candidates": [
+        {
+          "ad_variant_id": "ad-ineligible",
+          "scope_id": "scope-a",
+          "eligible": false,
+          "secondary_meets_limit": true,
+          "primary_value": 1,
+          "max_additional_usd": 20
+        }
+      ],
+      "expected": [],
+      "unallocated_usd": 20
+    },
+    {
+      "id": "SYN-005",
+      "name": "Missing primary evidence remains unallocated",
+      "budget_usd": 20,
+      "candidates": [
+        {
+          "ad_variant_id": "ad-unknown",
+          "scope_id": "scope-a",
+          "eligible": true,
+          "secondary_meets_limit": true,
+          "primary_value": null,
+          "max_additional_usd": 20
+        }
+      ],
+      "expected": [],
+      "unallocated_usd": 20
+    },
+    {
+      "id": "SYN-006",
+      "name": "Shared scope cap applies across ads",
+      "budget_usd": 100,
+      "candidates": [
+        {
+          "ad_variant_id": "ad-one",
+          "scope_id": "scope-shared",
+          "eligible": true,
+          "secondary_meets_limit": true,
+          "primary_value": 2,
+          "max_additional_usd": 100,
+          "scope_cap_usd": 50,
+          "ad_cap_usd": 100
+        },
+        {
+          "ad_variant_id": "ad-two",
+          "scope_id": "scope-shared",
+          "eligible": true,
+          "secondary_meets_limit": true,
+          "primary_value": 3,
+          "max_additional_usd": 100,
+          "scope_cap_usd": 50,
+          "ad_cap_usd": 100
+        }
+      ],
+      "expected": [
+        {
+          "ad_variant_id": "ad-one",
+          "scope": {
+            "scope_id": "scope-shared"
+          },
+          "allocation_usd": 50
+        }
+      ],
+      "unallocated_usd": 50
+    },
+    {
+      "id": "SYN-007",
+      "name": "Shared ad cap applies across scopes",
+      "budget_usd": 100,
+      "candidates": [
+        {
+          "ad_variant_id": "ad-shared",
+          "scope_id": "scope-one",
+          "eligible": true,
+          "secondary_meets_limit": true,
+          "primary_value": 2,
+          "max_additional_usd": 100,
+          "scope_cap_usd": 100,
+          "ad_cap_usd": 40
+        },
+        {
+          "ad_variant_id": "ad-shared",
+          "scope_id": "scope-two",
+          "eligible": true,
+          "secondary_meets_limit": true,
+          "primary_value": 3,
+          "max_additional_usd": 100,
+          "scope_cap_usd": 100,
+          "ad_cap_usd": 40
+        }
+      ],
+      "expected": [
+        {
+          "ad_variant_id": "ad-shared",
+          "scope": {
+            "scope_id": "scope-one"
+          },
+          "allocation_usd": 40
+        }
+      ],
+      "unallocated_usd": 60
+    },
+    {
+      "id": "SYN-008",
+      "name": "Budget below allocation increment remains unspent",
+      "budget_usd": 0.5,
+      "candidates": [
+        {
+          "ad_variant_id": "ad-one",
+          "scope_id": "scope-a",
+          "eligible": true,
+          "secondary_meets_limit": true,
+          "primary_value": 2,
+          "max_additional_usd": 10,
+          "scope_cap_usd": 10,
+          "ad_cap_usd": 10
+        }
+      ],
+      "expected": [],
+      "unallocated_usd": 0.5
+    }
+  ]
+}
