@@ -2,32 +2,38 @@
 
 Working implementation for HackerRank Orchestrate December 2026, "Are the Campaigns Working?"
 
-## Status
+## Current implementation status
 
-**Foundation stage — not a final/competitive submission yet.** This repository includes public-dataset download and SQLite schema-inspection utilities, plus a conservative CSV generator. The generator intentionally leaves budgets unallocated because it does not yet reconcile briefs, eligible scopes, ad limits, delivery, outcome reports, secondary metrics, A/B tests and creative evidence. Do not submit its output as a completed solution.
+The repository now contains the data-download and SQLite-inspection tools, a conservative CSV pipeline, cutoff-aware metric helpers, a deterministic constrained allocator, structural output validation, unit tests, and GitHub Actions test automation.
 
-## Quick start
+**Important: this is not yet the completed 500-case decision agent.** The current runner intentionally holds all budgets because the source-specific joins between case scopes, deliveries, outcomes, secondary reports, ad limits, A/B tests and creative assets have not yet been verified against the official SQLite schemas. It does not invent allocations or performance values.
+
+## Setup
 
 Python 3.10+:
 
 ```bash
 python download_dataset.py
 python inspect_dataset.py --dataset dataset --output schema_report.json
+python -m unittest discover -s tests -v
 python run.py --dataset dataset --output output.csv
+python -m campaigniq.validate --requests dataset/marketing_requests.csv --output output.csv
 ```
 
-The downloader retrieves the official challenge CSV, SQLite databases and campaign brief markdown files. If downloading is unavailable, place the official `dataset/` folder beside these scripts.
+The downloader retrieves the public challenge CSV, SQLite databases and campaign brief markdown files. If downloading is unavailable, place the official `dataset/` folder beside these scripts.
 
-## Output
+## Architecture
 
-The first-pass runner writes one schema-valid row per request with all budget held unallocated. This verifies the CSV pipeline, not campaign decisions. Next: implement verified joins and cutoff-aware metric reconstruction from the schema report, then constrained optimization and case-level evaluation.
+- `campaigniq/inspect.py` — read-only SQLite schema and sample-row inspection.
+- `campaigniq/metrics.py` — cutoff-aware report visibility, CPA and rate calculations.
+- `campaigniq/optimizer.py` — deterministic budget allocation over normalized, eligible, guardrail-passing placements with spend caps.
+- `campaigniq/validate.py` — checks the exact output contract, case coverage, JSON arrays and budget reconciliation.
+- `campaigniq/engine.py` — conservative CSV pipeline until the source schema adapter is completed.
+- `tests/` — unit tests for guardrails, allocation caps and metric helpers.
+- `.github/workflows/tests.yml` — automated unit tests on pushes and pull requests.
 
-## Files
+## Next required step
 
-- `download_dataset.py` — downloads official public data.
-- `inspect_dataset.py` — prints and saves CSV/SQLite schema and sample rows.
-- `campaigniq/inspect.py` — reusable read-only SQLite inspection.
-- `campaigniq/engine.py` — conservative first-pass CSV generator.
-- `run.py` — command-line entry point.
+Inspect the actual release databases and implement source-specific joins and field mappings. The schema report and sample rows are needed to do this safely. Only after that adapter is validated should the engine allocate money and generate final per-case rationales, creative recommendations and comparison findings.
 
 Never commit API keys, credentials, virtual environments, downloaded challenge data, or private files.
