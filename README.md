@@ -6,7 +6,7 @@ Working implementation for HackerRank Orchestrate December 2026, "Are the Campai
 
 The repository now contains the data-download and SQLite-inspection tools, a conservative CSV pipeline, cutoff-aware metric helpers, a deterministic constrained allocator, structural output validation, unit tests, and GitHub Actions test automation.
 
-**Important: this is not yet the completed 500-case decision agent.** The current runner intentionally holds all budgets because the source-specific joins between case scopes, deliveries, outcomes, secondary reports, ad limits, A/B tests and creative assets have not yet been verified against the official SQLite schemas. It does not invent allocations or performance values.
+**Important: this is not yet the completed 500-case decision agent.** The current runner intentionally holds all budgets because the source-specific joins between case scopes, deliveries, outcomes, secondary reports, ad limits, A/B tests and creative assets have not yet been verified against the official SQLite schemas. It does not invent allocations or performance values. The one-command runner below makes the current baseline easy to execute, but does not turn it into a completed or competitive solution.
 
 ## Setup
 
