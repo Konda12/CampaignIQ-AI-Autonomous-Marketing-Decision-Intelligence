@@ -2,6 +2,10 @@
 
 Working implementation for HackerRank Orchestrate December 2026, "Are the Campaigns Working?"
 
+## Competitive execution plan
+
+A prioritized, evidence-first plan for moving from the current scaffold toward a robust Orchestrate submission is documented in [`docs/COMPETITIVE_EXECUTION_PLAN.md`](docs/COMPETITIVE_EXECUTION_PLAN.md). It covers source-data joins, cutoff-aware metrics, constrained optimization, bounded multimodal model use, independent evaluation, adversarial testing, and the required submission artifacts. A Top-100 finish is a target, not a guaranteed outcome.
+
 ## Current implementation status
 
 The repository now contains the data-download and SQLite-inspection tools, a conservative CSV pipeline, cutoff-aware metric helpers, a deterministic constrained allocator, structural output validation, unit tests, and GitHub Actions test automation.
