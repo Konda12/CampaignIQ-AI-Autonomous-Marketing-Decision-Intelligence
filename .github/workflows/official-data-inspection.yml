@@ -1,0 +1,35 @@
+name: CampaignIQ official data inspection
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  inspect-official-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download official challenge evidence
+        run: python download_dataset.py --out dataset
+      - name: Inspect official SQLite schemas
+        run: |
+          python -m campaigniq.sqlite_catalog --dataset dataset --output schema_report.json --sample-rows 3
+          python - <<'PY'
+          import json
+          r=json.load(open("schema_report.json",encoding="utf-8"))
+          for db in r["databases"]:
+              print("\\n### DATABASE:",db["database"])
+              for t in db["tables"]:
+                  cols=", ".join(c["name"]+" ["+c["type"]+"]" for c in t["columns"])
+                  print("TABLE",t["name"],"ROWS",t["row_count"],"COLUMNS",cols)
+                  print("FOREIGN_KEYS",json.dumps(t["foreign_keys"],sort_keys=True))
+                  print("SAMPLES",json.dumps(t["sample_rows"],default=str)[:1600])
+          PY
+      - name: Upload schema report
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-sqlite-schema-report
+          path: schema_report.json
+          if-no-files-found: error

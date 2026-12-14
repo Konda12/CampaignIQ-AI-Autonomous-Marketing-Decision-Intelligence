@@ -43,7 +43,7 @@ def allocate_budget(candidates, budget_usd, objective="cost_per_outcome", increm
         pool.append({"key":key,"ad":str(ad),"scope":str(scope),"curve":curve,
                      "direction":direction,"cap":min(maximum,scope_cap,ad_cap),"raw":c})
     allocations=defaultdict(int); scope_totals=defaultdict(int); ad_totals=defaultdict(int)
-    while budget_cents>0:
+    while budget_cents>=step:
         best=None
         for item in pool:
             key,ad,scope=item["key"],item["ad"],item["scope"]
