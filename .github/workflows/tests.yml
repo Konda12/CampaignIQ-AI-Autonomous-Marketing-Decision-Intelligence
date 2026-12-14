@@ -1,4 +1,4 @@
-name: CampaignIQ tests
+name: CampaignIQ tests and official data inspection
 on:
   push:
     branches: [main]
@@ -14,3 +14,26 @@ jobs:
           python-version: "3.11"
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
+      - name: Download official HackerRank challenge data
+        run: python download_dataset.py --out dataset
+      - name: Inspect all official SQLite evidence databases
+        run: |
+          python -m campaigniq.sqlite_catalog --dataset dataset --output schema_report.json --sample-rows 3
+          python - <<'PY'
+          import json
+          r=json.load(open("schema_report.json",encoding="utf-8"))
+          print("Official SQLite databases:",r["database_count"])
+          for db in r["databases"]:
+              print("\\nDATABASE:",db["database"])
+              for t in db["tables"]:
+                  print("TABLE:",t["name"],"| rows:",t["row_count"])
+                  print("COLUMNS:",", ".join(c["name"]+" "+c["type"] for c in t["columns"]))
+                  print("FOREIGN KEYS:",json.dumps(t["foreign_keys"],sort_keys=True))
+                  print("SAMPLE:",json.dumps(t["sample_rows"],default=str)[:1200])
+          PY
+      - name: Upload official data inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-sqlite-schema-report
+          path: schema_report.json
+          if-no-files-found: error
