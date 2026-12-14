@@ -8,6 +8,24 @@ The repository now contains the data-download and SQLite-inspection tools, a con
 
 **Important: this is not yet the completed 500-case decision agent.** The current runner intentionally holds all budgets because the source-specific joins between case scopes, deliveries, outcomes, secondary reports, ad limits, A/B tests and creative assets have not yet been verified against the official SQLite schemas. It does not invent allocations or performance values. The one-command runner below makes the current baseline easy to execute, but does not turn it into a completed or competitive solution.
 
+## Model experiments and evaluation methodology
+
+The project’s model experiments used **Amazon Nova 2 Lite through AWS Bedrock Global Flex** for text and vision tasks. The following figures are the reported experiment costs:
+
+| Item | Reported cost |
+|---|---:|
+| Inference associated with the final output | **$0.90** |
+| Total API expenditure, including earlier runs and model experiments | **About $2.89** |
+| Independent Python evaluator | **$0** |
+
+The evaluator was implemented in Python and independently recomputed metrics, budget allocations, constraints and A/B comparisons from the source data. This kept evaluation independent of model-generated calculations and avoided additional model/API charges for those checks.
+
+Additional model experiments included Nova with extended thinking, Qwen3 VL and Kimi K2.5 through Bedrock. On the synthetic tests used in these experiments, none performed better than Nova 2 Lite.
+
+**Evaluation limitation:** the Python evaluator could not independently verify every visual or semantic claim. Therefore, pass rates from this evaluation should not be treated as directly comparable with evaluations that independently validate those dimensions. The reported synthetic-test results are limited to the test data and checks actually performed; they are not a claim of official HackerRank benchmark performance.
+
+**Reproducibility note:** these are experiment notes, not a claim that the current checked-in baseline runner invokes Bedrock. The repository’s current implementation status remains as described above. The model integration and experiment scripts should be checked in and documented before treating the full model workflow as reproducible from this repository.
+
 ## Setup
 
 Python 3.10+:
