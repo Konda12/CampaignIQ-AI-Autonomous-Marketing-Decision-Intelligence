@@ -39,9 +39,10 @@ class AllocatorSafetyTests(unittest.TestCase):
         row=self.candidate("a","s")
         with self.assertRaises(ValueError): allocate_budget([row,row],20)
 
-    def test_partial_final_increment(self):
+    def test_budget_remainder_below_minimum_increment_stays_unspent(self):
         row=self.candidate("a","s",max_additional_usd=7,scope_cap_usd=7,ad_cap_usd=7)
         allocations,left=allocate_budget([row],5,increment_usd=3)
-        self.assertEqual(allocations[0]["allocation_usd"],5); self.assertEqual(left,0)
+        self.assertEqual(allocations[0]["allocation_usd"],3)
+        self.assertEqual(left,2)
 
 if __name__=="__main__": unittest.main()
