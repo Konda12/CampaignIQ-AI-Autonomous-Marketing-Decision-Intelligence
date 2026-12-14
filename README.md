@@ -4,68 +4,60 @@ Working implementation for HackerRank Orchestrate December 2026, "Are the Campai
 
 ## Competitive execution plan
 
-A prioritized, evidence-first plan for moving from the current scaffold toward a robust Orchestrate submission is documented in [`docs/COMPETITIVE_EXECUTION_PLAN.md`](docs/COMPETITIVE_EXECUTION_PLAN.md). It covers source-data joins, cutoff-aware metrics, constrained optimization, bounded multimodal model use, independent evaluation, adversarial testing, and the required submission artifacts. A Top-100 finish is a target, not a guaranteed outcome.
+A prioritized, evidence-first plan for moving from the current scaffold toward a robust Orchestrate submission is documented in [docs/COMPETITIVE_EXECUTION_PLAN.md](docs/COMPETITIVE_EXECUTION_PLAN.md). It covers source-data joins, cutoff-aware metrics, constrained optimization, bounded multimodal model use, independent evaluation, adversarial testing, and the required submission artifacts. A Top-100 finish is a target, not a guaranteed outcome.
 
 ## Current implementation status
 
-The repository now contains the data-download and SQLite-inspection tools, a conservative CSV pipeline, cutoff-aware metric helpers, a deterministic constrained allocator, structural output validation, unit tests, and GitHub Actions test automation.
+The repository contains the official data downloader, read-only SQLite schema discovery, a conservative CSV pipeline, cutoff-aware metric helpers, a deterministic constrained allocator, structural output validation, unit tests, and GitHub Actions automation. It now also includes a reusable Amazon Nova Bedrock Converse client for creative-image interpretation and evidence-grounded narrative summaries.
 
-**Important: this is not yet the completed 500-case decision agent.** The current runner intentionally holds all budgets because the source-specific joins between case scopes, deliveries, outcomes, secondary reports, ad limits, A/B tests and creative assets have not yet been verified against the official SQLite schemas. It does not invent allocations or performance values. The one-command runner below makes the current baseline easy to execute, but does not turn it into a completed or competitive solution.
+**Important: this is not yet the completed 500-case decision agent.** The runner still holds all budgets because source-specific joins between case scopes, delivery reports, outcomes, secondary metrics, ad limits, A/B tests and creative assets must be mapped and validated against the downloaded official databases. Nova is not allowed to invent metrics or override deterministic eligibility and budget checks. The Bedrock client is available as a component; the full runner does not yet invoke it automatically.
 
 ## Model experiments and evaluation methodology
 
-The project’s model experiments used **Amazon Nova 2 Lite through AWS Bedrock Global Flex** for text and vision tasks. The following figures are the reported experiment costs:
+The project’s reported model experiments used Amazon Nova 2 Lite through AWS Bedrock Global Flex for text and vision. Reported costs: $0.90 for inference associated with the final output, about $2.89 total API expenditure including earlier experiments, and $0 for the independent Python evaluator. These are experiment notes, not a claim of official benchmark performance.
 
-| Item | Reported cost |
-|---|---:|
-| Inference associated with the final output | **$0.90** |
-| Total API expenditure, including earlier runs and model experiments | **About $2.89** |
-| Independent Python evaluator | **$0** |
-
-The evaluator was implemented in Python and independently recomputed metrics, budget allocations, constraints and A/B comparisons from the source data. This kept evaluation independent of model-generated calculations and avoided additional model/API charges for those checks.
-
-Additional model experiments included Nova with extended thinking, Qwen3 VL and Kimi K2.5 through Bedrock. On the synthetic tests used in these experiments, none performed better than Nova 2 Lite.
-
-**Evaluation limitation:** the Python evaluator could not independently verify every visual or semantic claim. Therefore, pass rates from this evaluation should not be treated as directly comparable with evaluations that independently validate those dimensions. The reported synthetic-test results are limited to the test data and checks actually performed; they are not a claim of official HackerRank benchmark performance.
-
-**Reproducibility note:** these are experiment notes, not a claim that the current checked-in baseline runner invokes Bedrock. The repository’s current implementation status remains as described above. The model integration and experiment scripts should be checked in and documented before treating the full model workflow as reproducible from this repository.
+The independent evaluator recomputed numeric metrics, budget allocations, constraints and A/B comparisons from source data. It did not independently verify every visual or semantic claim, so its pass rates are not directly comparable with evaluations that independently validate those dimensions. Additional reported synthetic tests compared Nova extended thinking, Qwen3 VL and Kimi K2.5; those results apply only to the tests actually run.
 
 ## Setup
 
 Python 3.10+:
 
 ```bash
+python -m pip install -r requirements.txt
 python download_dataset.py
-python inspect_dataset.py --dataset dataset --output schema_report.json
+python -m campaigniq.sqlite_catalog --dataset dataset --output schema_report.json --sample-rows 2
 python -m unittest discover -s tests -v
 python run.py --dataset dataset --output output.csv
 python -m campaigniq.validate --requests dataset/marketing_requests.csv --output output.csv
 ```
 
-The downloader retrieves the public challenge CSV, SQLite databases and campaign brief markdown files. If downloading is unavailable, place the official `dataset/` folder beside these scripts.
+The downloader retrieves public challenge CSV, SQLite databases and campaign brief markdown files. Keep downloaded challenge data and generated schema reports local unless the competition rules explicitly permit publishing them.
+
+## Amazon Nova 2 Lite / Bedrock vision
+
+Configure AWS credentials through the standard AWS credential chain (profile, environment, IAM role or workload identity). Do not hard-code or commit credentials.
+
+```bash
+export AWS_REGION=us-east-1
+export BEDROCK_MODEL_ID=us.amazon.nova-2-lite-v1:0
+python analyze_creative.py path/to/creative.png --output creative_analysis.json
+```
+
+The model ID is configurable because inference-profile availability varies by AWS account and region. Enable the model in Bedrock for the selected account/region. See [docs/SQLITE_BEDROCK_INTEGRATION.md](docs/SQLITE_BEDROCK_INTEGRATION.md).
 
 ## Architecture
 
-- `campaigniq/inspect.py` — read-only SQLite schema and sample-row inspection.
+- `campaigniq/sqlite_catalog.py` — read-only inventory of SQLite tables, columns, foreign keys, row counts and sample rows. It discovers schema; it does not guess business joins.
+- `campaigniq/nova_bedrock.py` — bounded Nova text/vision client using the Bedrock Converse API.
+- `analyze_creative.py` — CLI for creative-image interpretation.
 - `campaigniq/metrics.py` — cutoff-aware report visibility, CPA and rate calculations.
-- `campaigniq/optimizer.py` — deterministic budget allocation over normalized, eligible, guardrail-passing placements with spend caps.
-- `campaigniq/validate.py` — checks the exact output contract, case coverage, JSON arrays and budget reconciliation.
-- `campaigniq/engine.py` — conservative CSV pipeline until the source schema adapter is completed.
-- `tests/` — unit tests for guardrails, allocation caps and metric helpers.
-- `.github/workflows/tests.yml` — automated unit tests on pushes and pull requests.
-
-## Synthetic regression tests
-
-Original synthetic allocator scenarios are stored in `tests/fixtures/synthetic_campaign_cases.json` and documented in `evaluation/SYNTHETIC_TESTS.md`. Run them with:
-
-```bash
-python -m unittest discover -s tests -p 'test_synthetic_cases.py' -v
-```
-
-These tests are separate from the official HackerRank sample and scored requests. They test allocator behavior only; they do not validate source-data joins or the end-to-end agent.
+- `campaigniq/optimizer.py` — deterministic allocation over normalized, eligible, guardrail-passing placements with spend caps.
+- `campaigniq/validate.py` — output contract, case coverage, JSON-array and budget reconciliation checks.
+- `campaigniq/engine.py` — conservative CSV pipeline pending official source adapter completion.
+- `tests/` — unit tests; current synthetic tests do not establish official benchmark performance.
 
 ## Next required step
 
-Inspect the actual release databases and implement source-specific joins and field mappings. The schema report and sample rows are needed to do this safely. Only after that adapter is validated should the engine allocate money and generate final per-case rationales, creative recommendations and comparison findings.
+Run the SQLite inventory command and review `schema_report.json`. Use the actual table/column names, foreign keys, source IDs and row cardinalities to implement and test source-specific joins. Only after those joins and cutoff rules are independently verified should the runner allocate budget and generate final per-case recommendations.
 
-Never commit API keys, credentials, virtual environments, downloaded challenge data, or private files.
+Never commit API keys, credentials, virtual environments, private files or data that competition rules prohibit publishing.
