@@ -214,7 +214,9 @@ def build_plan(request, root):
     if directives["requires_signed_booking_or_quote"]: unresolved.append("signed booking/quote reconciliation is not implemented")
     if directives["no_partial_blocks"]: unresolved.append("whole-block booking constraints are not implemented")
     if directives["one_full_budget_alternative"]: unresolved.append("single full-budget alternative constraint is not implemented")
-    if directives["requires_return_window"]: unresolved.append("product return-window reconciliation is not implemented")
+    success_event=str(request.get("success_event") or "").lower()
+    if directives["requires_return_window"] and not any(token in success_event for token in ("retained","return_window","kept")):
+        unresolved.append("product return-window reconciliation is not explicit in the qualifying event")
     if directives["requires_reference_delivery_reconciliation"]:
         visible_ids={d["delivery_id"] for d in deliveries}
         missing_refs=set(intent["referenced_delivery_ids"])-visible_ids
