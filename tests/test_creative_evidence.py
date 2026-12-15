@@ -1,6 +1,6 @@
 import unittest
 
-from campaigniq.creative_evidence import build_comparisons, build_creative_recommendations
+from campaigniq.creative_evidence import build_comparisons, build_creative_recommendations, propose_followup_test
 
 
 class CreativeEvidenceTests(unittest.TestCase):
@@ -65,3 +65,14 @@ class CreativeEvidenceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_followup_proposal_uses_observed_segment_and_holds_other_factors_fixed(self):
+        request={"question":"Propose a follow-up test","objective":"cost_per_outcome",
+                 "secondary_metric":"return_rate","secondary_operator":"<=","secondary_limit_pct":8}
+        recommendations=[{"best_observed_cta_segment":{"start_ms":3000,"end_ms":5000,
+                           "segment_report_id":"segment_7"}}]
+        got=propose_followup_test(request,recommendations)
+        self.assertEqual(got["status"],"proposed")
+        self.assertIn("3.0-5.0s",got["arms"][1])
+        self.assertIn("audience",got["held_fixed"])
+        self.assertEqual(got["source_id"],"segment_7")
