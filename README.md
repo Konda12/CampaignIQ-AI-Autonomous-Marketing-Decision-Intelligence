@@ -8,9 +8,9 @@ A prioritized, evidence-first plan for moving from the current scaffold toward a
 
 ## Current implementation status
 
-The repository contains the official data downloader, read-only SQLite schema discovery, a conservative CSV pipeline, cutoff-aware metric helpers, a deterministic constrained allocator, structural output validation, unit tests, and GitHub Actions automation. It now also includes a reusable Amazon Nova Bedrock Converse client for creative-image interpretation and evidence-grounded narrative summaries.
+The repository now includes an official SQLite evidence adapter that joins case scopes, delivery records, campaign ads, qualifying outcome reports, secondary-metric reports, and ad limits. It applies request cutoffs, fails closed on missing or pending guardrails, and feeds confirmed candidates to the constrained allocator. CI downloads the public challenge data, verifies the Starbucks worked sample, runs the unit tests, generates output for all 500 scored requests, and validates the output contract. The reusable Amazon Nova Bedrock Converse client remains available for bounded creative-image interpretation and evidence-grounded narrative summaries.
 
-**Important: this is not yet the completed 500-case decision agent.** The runner still holds all budgets because source-specific joins between case scopes, delivery reports, outcomes, secondary metrics, ad limits, A/B tests and creative assets must be mapped and validated against the downloaded official databases. Nova is not allowed to invent metrics or override deterministic eligibility and budget checks. The Bedrock client is available as a component; the full runner does not yet invoke it automatically.
+**Important: the current 500-case run is an evidence-based allocation baseline, not a complete leaderboard-ready agent.** The latest CI run processed 500 requests, produced 670 funded placements, and passed structural/budget validation with zero validator issues. The Starbucks worked sample allocation also matches the official sample. Creative recommendations, completed/proposed A/B reasoning, deeper outcome reconciliation for every campaign-specific measurement definition, and independent semantic scoring remain incomplete. Nova is not allowed to invent metrics or override deterministic eligibility and budget checks; the Bedrock client is not yet wired into the full runner.
 
 ## Model experiments and evaluation methodology
 
@@ -47,17 +47,17 @@ The model ID is configurable because inference-profile availability varies by AW
 
 ## Architecture
 
-- `campaigniq/sqlite_catalog.py` — read-only inventory of SQLite tables, columns, foreign keys, row counts and sample rows. It discovers schema; it does not guess business joins.
+- `campaigniq/sqlite_catalog.py` — read-only inventory of official SQLite schemas; `campaigniq/source_adapter.py` implements the documented case/scope/delivery/report/ad-limit joins.
 - `campaigniq/nova_bedrock.py` — bounded Nova text/vision client using the Bedrock Converse API.
 - `analyze_creative.py` — CLI for creative-image interpretation.
 - `campaigniq/metrics.py` — cutoff-aware report visibility, CPA and rate calculations.
 - `campaigniq/optimizer.py` — deterministic allocation over normalized, eligible, guardrail-passing placements with spend caps.
 - `campaigniq/validate.py` — output contract, case coverage, JSON-array and budget reconciliation checks.
-- `campaigniq/engine.py` — conservative CSV pipeline pending official source adapter completion.
+- `campaigniq/engine.py` — runner wired to the official SQLite evidence adapter.
 - `tests/` — unit tests; current synthetic tests do not establish official benchmark performance.
 
-## Next required step
+## Next required steps
 
-Run the SQLite inventory command and review `schema_report.json`. Use the actual table/column names, foreign keys, source IDs and row cardinalities to implement and test source-specific joins. Only after those joins and cutoff rules are independently verified should the runner allocate budget and generate final per-case recommendations.
+Extend the adapter with source-grounded A/B comparison analysis, creative/media inspection, and campaign-specific reconciliation rules. Expand the independent evaluator beyond CSV structure and budget arithmetic to recompute every metric, cap, eligibility decision, evidence reference, comparison, and creative claim. The current successful CI run is a strong integration milestone, not proof of a Top-100 rank.
 
 Never commit API keys, credentials, virtual environments, private files or data that competition rules prohibit publishing.
