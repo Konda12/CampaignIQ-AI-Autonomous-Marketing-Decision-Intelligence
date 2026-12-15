@@ -3,7 +3,7 @@ description: >-
   Runs orchestrate_kit's black-box evaluator against a repository, uploads
   the report as a build artifact, comments the result on the PR, and fails
   the build on a release blocker.
-author: "NITISH-R-G"
+author: "Maintained by Manasa (Konda12)"
 branding:
   icon: "check-circle"
   color: "green"
