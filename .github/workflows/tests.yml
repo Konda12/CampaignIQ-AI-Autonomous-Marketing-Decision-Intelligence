@@ -40,6 +40,15 @@ jobs:
           python run.py --dataset dataset --output /tmp/campaigniq-output.csv
           python -m campaigniq.validate --requests dataset/marketing_requests.csv --output /tmp/campaigniq-output.csv
           python -m campaigniq.evaluator --requests dataset/marketing_requests.csv --output /tmp/campaigniq-output.csv --dataset dataset --report /tmp/evaluation.md
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          trace_path = Path("/tmp/campaigniq-output.traces.jsonl")
+          traces = [json.loads(line) for line in trace_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+          assert len(traces) == 500, f"expected 500 traces, got {len(traces)}"
+          assert len({row["case_id"] for row in traces}) == 500
+          print(f"Validated {len(traces)} unique per-case agent traces")
+          PY
       - name: Package runnable solution
         if: always()
         run: |
@@ -49,6 +58,8 @@ jobs:
           cp requirements.txt run.py download_dataset.py analyze_creative.py /tmp/campaigniq-package/
           cp -r campaigniq tests docs /tmp/campaigniq-package/
           cp evaluation/usage_report.md /tmp/campaigniq-package/evaluation/usage_report.md
+          mkdir -p /tmp/campaigniq-package/traces
+          cp /tmp/campaigniq-output.traces.jsonl /tmp/campaigniq-package/traces/agent_traces.jsonl
           if [ -f /tmp/evaluation.md ]; then cp /tmp/evaluation.md /tmp/campaigniq-package/evaluation/evaluation.md; fi
           (cd /tmp/campaigniq-package && zip -qr /tmp/code.zip .)
       - name: Upload runnable code ZIP
