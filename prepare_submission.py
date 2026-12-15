@@ -56,9 +56,18 @@ def main() -> int:
         "Validating output CSV",
     )
 
-    print("\nCreated and structurally validated:", output)
-    print("IMPORTANT: structural validation does not mean the campaign decisions are evidence-based.")
-    print("The current engine leaves all budgets unallocated until the official evidence joins are implemented.")
+    run_step(
+        [
+            sys.executable, "-m", "campaigniq.evaluator",
+            "--requests", str(requests), "--output", str(output),
+            "--dataset", str(dataset),
+            "--report", str(root / "evaluation" / "evaluation.md"),
+        ],
+        "Running independent per-case decision evaluation",
+    )
+
+    print("\nCreated and evaluated:", output)
+    print("Review evaluation/evaluation.md for the per-case findings before submission.")
     return 0
 
 
