@@ -17,7 +17,8 @@ def _day(value):
 
 def _visible(row, cutoff):
     reported = _day(row.get("reported_on"))
-    return reported is not None and reported <= cutoff
+    settled = _day(row.get("settles_on"))
+    return reported is not None and reported <= cutoff and (settled is None or settled <= cutoff)
 
 
 def _authority(row):
