@@ -80,3 +80,23 @@ A run is not ready for submission unless all of these are true:
 ## Important limits
 
 This workflow is an engineering checklist, not a winning strategy or a prediction of HackerRank's score. The original orchestrate-kit describes its scorer as an estimate and warns that it cannot guarantee a winning answer. CampaignIQ must optimize against the December challenge's own specification and dataset.
+
+
+## Working utilities
+
+The branch `feat/orchestrate-kit-working-tools` adds three runnable, CampaignIQ-specific utilities:
+
+- `submission_audit.py`: independently checks case coverage, exact output columns, JSON-array structure, budget reconciliation, and flags empty decision sections. It deliberately distinguishes structural validity from evidence correctness.
+- `transcript_lint.py`: scans a plain-text transcript for likely exposed credentials and unsupported leaderboard claims. It does not inspect ZIP contents or prove that tools ran.
+- `package_submission.py`: creates a ZIP containing the five required top-level challenge artifacts only after checking they exist and that local-only/secret paths are absent.
+
+Run from the repository root:
+
+```bash
+python tools/orchestrate-kit/submission_audit.py --requests dataset/marketing_requests.csv --output output.csv
+python tools/orchestrate-kit/transcript_lint.py log.txt
+python tools/orchestrate-kit/package_submission.py --root . --output submission_bundle.zip
+python -m unittest discover -s tests -v
+```
+
+The audit is intentionally not an official-score estimator. A structurally valid CSV can still be wrong if joins, cutoff filtering, metric calculations, eligibility, evidence references, or A/B test validity are wrong. The current CampaignIQ runner remains a conservative hold-all baseline until those source-specific checks are implemented and verified.
