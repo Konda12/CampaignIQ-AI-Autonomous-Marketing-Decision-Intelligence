@@ -63,9 +63,6 @@ class CreativeEvidenceTests(unittest.TestCase):
         self.assertIn("do not identify the visual content", recommendations[0]["recommendation"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_followup_proposal_uses_observed_segment_and_holds_other_factors_fixed(self):
         request={"question":"Propose a follow-up test","objective":"cost_per_outcome",
                  "secondary_metric":"return_rate","secondary_operator":"<=","secondary_limit_pct":8}
@@ -76,3 +73,7 @@ if __name__ == "__main__":
         self.assertIn("3.0-5.0s",got["arms"][1])
         self.assertIn("audience",got["held_fixed"])
         self.assertEqual(got["source_id"],"segment_7")
+
+if __name__ == "__main__":
+    unittest.main()
+
