@@ -4,10 +4,10 @@ from campaigniq.source_adapter import build_plan
 
 DATASET=Path("dataset")
 
-@unittest.skipUnless((DATASET/"marketing_requests.csv").exists(),"official dataset is downloaded in CI")
+@unittest.skipUnless((DATASET/"sample_marketing_requests.csv").exists(),"official dataset is downloaded in CI")
 class OfficialSQLiteIntegrationTests(unittest.TestCase):
     def test_starbucks_case_01_matches_worked_sample_allocation(self):
-        with (DATASET/"marketing_requests.csv").open(encoding="utf-8-sig",newline="") as f:
+        with (DATASET/"sample_marketing_requests.csv").open(encoding="utf-8-sig",newline="") as f:
             request=next(r for r in csv.DictReader(f) if r["case_id"]=="case_01")
         plan=build_plan(request,DATASET)
         allocations=json.loads(plan["allocations_json"])
