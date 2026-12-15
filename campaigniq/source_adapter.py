@@ -6,11 +6,13 @@ ad_id -> ads; (scope_id, ad_id) -> ad_limits. Reports are cutoff-aware and fail 
 from __future__ import annotations
 import csv, json, sqlite3
 from collections import defaultdict
+from functools import lru_cache
 from datetime import date
 from pathlib import Path
 from .metrics import cost_per_outcome, rate_percent
 from .optimizer import allocate_budget
 
+@lru_cache(maxsize=None)
 def _table(root, filename, table):
     path=Path(root)/filename
     if not path.exists(): raise FileNotFoundError(f"Missing official evidence database: {path}")
