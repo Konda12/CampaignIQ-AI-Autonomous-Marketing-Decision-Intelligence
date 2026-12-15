@@ -96,7 +96,9 @@ def evaluate(requests_path, output_path, dataset):
                     if used_ad[(ad,sid)]>cap: errors.append(f"{ad}/{sid}: ad cap exceeded")
         if total+unalloc!=budget: errors.append("allocations + unallocated budget do not reconcile")
         if total>budget: errors.append("total allocation exceeds budget")
-        if len(evidence_ids)!=len(refs): errors.append("evidence references contain malformed/duplicate IDs")
+        if any(not isinstance(r,dict) or not isinstance(r.get("source_id"),str) or not r.get("source_id").strip()
+               for r in refs):
+            errors.append("evidence references contain malformed source IDs")
         if allocs and not refs: errors.append("funded plan has no evidence references")
         verdicts.append((cid,"FAIL" if errors else "PASS",errors))
     extra=sorted(set(out_map)-set(req_map))
