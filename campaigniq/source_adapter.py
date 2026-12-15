@@ -11,7 +11,7 @@ from datetime import date
 from pathlib import Path
 from .metrics import cost_per_outcome, rate_percent
 from .optimizer import allocate_budget
-from .creative_evidence import build_comparisons, build_creative_recommendations
+from .creative_evidence import build_comparisons, build_creative_recommendations, propose_followup_test
 from .request_intent import parse_request_intent
 
 @lru_cache(maxsize=None)
@@ -206,6 +206,12 @@ def build_plan(request, root):
     )
     evidence.extend(comparison_evidence)
     evidence.extend(creative_evidence)
+    proposed_test=propose_followup_test(request,creative_recommendations)
+    if proposed_test:
+        comparisons.append(proposed_test)
+        if proposed_test.get("source_id"):
+            evidence.append({"source_id":proposed_test["source_id"],
+                             "detail":"Observed video segment used to design the proposed opening test."})
 
     unresolved=[]
     directives=intent["directives"]
