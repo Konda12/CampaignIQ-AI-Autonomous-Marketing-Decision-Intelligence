@@ -202,3 +202,33 @@ def build_creative_recommendations(request, deliveries, ads, video_segments):
                 ),
             })
     return recommendations, evidence
+
+def propose_followup_test(request, recommendations):
+    """Propose a bounded one-variable creative test from observed segment evidence."""
+    question=(request.get("question") or "").lower()
+    if not any(term in question for term in ("propose", "test next", "follow-up test", "what would you test")):
+        return None
+    if not recommendations:
+        return None
+    rec=recommendations[0]
+    segment=rec.get("best_observed_cta_segment") or {}
+    start=segment.get("start_ms"); end=segment.get("end_ms")
+    if start is None or end is None:
+        return None
+    start_s=start/1000; end_s=end/1000
+    primary=request.get("objective") or "client primary metric"
+    secondary=request.get("secondary_metric") or "client secondary metric"
+    operator=request.get("secondary_operator") or "<="
+    limit=request.get("secondary_limit_pct")
+    limit_text=f" {operator} {limit}%" if limit not in (None, "") else " within the stated client limit"
+    return {
+        "status":"proposed",
+        "comparison_id":None,
+        "arms":["current video opening",f"open with the observed {start_s:.1f}-{end_s:.1f}s segment"],
+        "varied":["opening sequence only"],
+        "held_fixed":["audience","market","placement","offer","CTA","spend","delivery window"],
+        "decision_rule":f"Adopt the edit only if the {primary} improves and {secondary} remains{limit_text} after both arms' reports settle.",
+        "design_note":"The segment is selected from reported CTA engagement, not inferred visual content. Inspect the source video before production.",
+        "source_id":segment.get("segment_report_id"),
+    }
+
