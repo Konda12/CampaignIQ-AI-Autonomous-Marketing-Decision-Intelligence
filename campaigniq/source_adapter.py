@@ -252,7 +252,7 @@ def run_official(dataset_dir="dataset",output="output.csv"):
     plans=[build_plan(r,root) for r in requests]
     trace_path=Path(output).with_name(Path(output).stem+".traces.jsonl")
     trace_path.parent.mkdir(parents=True,exist_ok=True)
-    with trace_path.open("w",encoding="utf-8",newline="\\n") as trace_file:
+    with trace_path.open("w",encoding="utf-8",newline="\n") as trace_file:
         for request, plan in zip(requests,plans):
             intent=parse_request_intent(request)
             trace={
