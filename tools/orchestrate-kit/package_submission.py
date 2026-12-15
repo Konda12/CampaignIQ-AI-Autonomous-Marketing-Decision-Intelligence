@@ -17,12 +17,12 @@ FORBIDDEN_NAMES = {".env", ".env.local", "credentials", "secrets.json"}
 
 
 def validate_inputs(root: Path) -> list[str]:
-    problems = [f"Missing required artifact: {p}" for p in REQUIRED if not (root / p).is_file()]
-    for path in root.rglob("*"):
-        if not path.is_file():
-            continue
-        if any(part in FORBIDDEN_PARTS for part in path.parts) or path.name in FORBIDDEN_NAMES:
-            problems.append(f"Sensitive or local-only path present: {path.relative_to(root)}")
+    problems = []
+    for relative in REQUIRED:
+        if any(part in FORBIDDEN_PARTS for part in relative.parts) or relative.name in FORBIDDEN_NAMES:
+            problems.append(f"Refusing to package forbidden path: {relative}")
+        if not (root / relative).is_file():
+            problems.append(f"Missing required artifact: {relative}")
     return problems
 
 
