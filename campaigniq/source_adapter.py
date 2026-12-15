@@ -269,7 +269,7 @@ def run_official(dataset_dir="dataset",output="output.csv"):
                 ],
                 "request_intent":intent
             }
-            trace_file.write(json.dumps(trace,separators=(",",":"))+"\\n")
+            trace_file.write(json.dumps(trace,separators=(",",":"))+"\n")
     fields=["case_id","allocations_json","unallocated_budget_usd","decision_metrics_json",
             "creative_recommendations_json","comparisons_json","evidence_refs_json","rationale"]
     target=Path(output); target.parent.mkdir(parents=True,exist_ok=True)
