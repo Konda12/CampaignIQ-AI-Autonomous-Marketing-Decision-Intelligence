@@ -664,7 +664,6 @@ VS Code / GitHub Codespaces, and `mentor`/`interview`/`selftest`/pytest are
 all one-click debuggable runs, no manual setup.
 
 Also available inside
-**[skills-i-use](https://github.com/NITISH-R-G/skills-i-use)** — 480+ reviewed
 Agent Skills.
 
 ## License
