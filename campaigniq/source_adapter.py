@@ -185,7 +185,7 @@ def run_official(dataset_dir="dataset",output="output.csv"):
             "creative_recommendations_json","comparisons_json","evidence_refs_json","rationale"]
     target=Path(output); target.parent.mkdir(parents=True,exist_ok=True)
     with target.open("w",encoding="utf-8",newline="") as f:
-        writer=csv.DictWriter(f,fieldnames=fields,lineterminator="\\n")
+        writer=csv.DictWriter(f,fieldnames=fields,lineterminator="\n")
         writer.writeheader(); writer.writerows(plans)
     return {"requests_processed":len(plans),"output":str(target),
             "funded_placements":sum(len(json.loads(p["allocations_json"])) for p in plans),
