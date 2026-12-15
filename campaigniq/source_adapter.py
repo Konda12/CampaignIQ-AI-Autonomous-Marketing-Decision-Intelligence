@@ -12,6 +12,7 @@ from pathlib import Path
 from .metrics import cost_per_outcome, rate_percent
 from .optimizer import allocate_budget
 from .creative_evidence import build_comparisons, build_creative_recommendations
+from .request_intent import parse_request_intent
 
 @lru_cache(maxsize=None)
 def _table(root, filename, table):
@@ -58,6 +59,7 @@ def _load_requests(path):
         return list(reader)
 
 def build_plan(request, root):
+    intent = parse_request_intent(request)
     cutoff=_day(request["as_of"])
     if cutoff is None: raise ValueError(f"Invalid as_of for {request['case_id']}")
     budget=round(float(request["budget_usd"]),2)
@@ -179,9 +181,11 @@ def build_plan(request, root):
     optimizer_objective=("maximize_outcomes" if request.get("objective")=="max_confirmed_outcomes"
                           else request.get("objective") or "cost_per_outcome")
     allocations,unallocated=allocate_budget(candidates,budget,objective=optimizer_objective,increment_usd=1.0)
+    active_directives = [name for name, enabled in intent["directives"].items() if enabled]
     rationale=(f"Evidence-first plan as of {request['as_of']}: funded placements require an eligible campaign scope, "
         "a settled qualifying-outcome report, a confirmed secondary metric that passes the stated limit, "
-        "and available scope/ad capacity. Unsupported or pending placements receive no budget.")
+        "and available scope/ad capacity. Unsupported or pending placements receive no budget. "
+        f"Request-specific instructions detected: {', '.join(active_directives) if active_directives else 'none'}.")
     return {"case_id":case_id,"allocations_json":json.dumps(allocations,separators=(",",":")),
         "unallocated_budget_usd":f"{unallocated:.2f}",
         "decision_metrics_json":json.dumps(metrics,separators=(",",":")),
