@@ -1,13 +1,23 @@
 import csv
-import json
+import importlib.util
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
 
-from tools.orchestrate_kit.submission_audit import audit, FIELDS
-from tools.orchestrate_kit.transcript_lint import lint_text
-from tools.orchestrate_kit.package_submission import package
+
+def load_tool(name):
+    path = Path(__file__).parents[1] / "tools" / "orchestrate-kit" / (name + ".py")
+    spec = importlib.util.spec_from_file_location("campaigniq_" + name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+audit = load_tool("submission_audit").audit
+FIELDS = load_tool("submission_audit").FIELDS
+lint_text = load_tool("transcript_lint").lint_text
+package = load_tool("package_submission").package
 
 
 class OrchestrateKitTests(unittest.TestCase):
@@ -38,7 +48,7 @@ class OrchestrateKitTests(unittest.TestCase):
     def test_audit_detects_budget_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "r.csv").write_text("case_id,budget_usd\nc1,100\n")
+            (root / "r.csv").write_text("case_id,budget_usd\\nc1,100\\n")
             row = ["c1", '[{"allocation_usd":25}]', "80", "[]", "[]", "[]", "[]", "test"]
             with (root / "o.csv").open("w", newline="") as f:
                 writer = csv.writer(f)
