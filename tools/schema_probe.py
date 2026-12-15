@@ -26,7 +26,7 @@ for path in sorted(Path("dataset/campaign_briefs").glob("*.md"))[:2]:
 # A concrete end-to-end case trace for join design.
 import sqlite3
 case_id = "case_01"
-request_path = Path("dataset/marketing_requests.csv")
+request_path = Path("dataset/sample_marketing_requests.csv")
 with request_path.open(encoding="utf-8-sig", newline="") as handle:
     req = next(row for row in csv.DictReader(handle) if row["case_id"] == case_id)
 print("\n### CASE TRACE " + case_id + " " + json.dumps(req))
