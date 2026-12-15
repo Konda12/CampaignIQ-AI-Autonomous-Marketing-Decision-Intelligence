@@ -15,7 +15,7 @@ SECRET_PATTERNS = {
     ),
 }
 UNSUPPORTED_CLAIMS = (
-    "guaranteed top 100", "guaranteed rank", "official score improved",
+    "guaranteed top 100", "guarantee top 100", "guaranteed rank", "official score improved",
     "leaderboard position improved", "100% winning",
 )
 
