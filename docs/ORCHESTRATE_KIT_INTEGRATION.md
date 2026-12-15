@@ -10,22 +10,19 @@ files have already been vendored into this repository.
 
 ## Bring the complete upstream toolkit into this checkout
 
-From the CampaignIQ repository root, run:
+From the CampaignIQ repository root, run the committed helper:
 
 ```bash
-git submodule add https://github.com/NITISH-R-G/hackerrank-orchestrate-skills.git tools/orchestrate-kit
-git submodule update --init --recursive
+bash scripts/fetch_orchestrate_kit.sh
+python -m pip install -e "tools/orchestrate-kit[dev]"
 ```
 
-The submodule preserves the upstream project and its commit history instead of
-copying another developer's work under a misleading authorship claim. To update it:
-
-```bash
-git -C tools/orchestrate-kit fetch origin
-git -C tools/orchestrate-kit checkout master
-git add .gitmodules tools/orchestrate-kit
-git commit -m "Add upstream Orchestrate Kit as a tracked submodule"
-```
+The helper clones the upstream project into `tools/orchestrate-kit/`, retains
+its own Git history and license, and prints the exact revision fetched. That
+directory is intentionally ignored by CampaignIQ so another developer can
+fetch the upstream source without duplicating or misattributing it in this
+repository. To pin a particular upstream revision, set
+`ORCHESTRATE_KIT_REF` to a tag or commit before running the script.
 
 ## Local setup
 
