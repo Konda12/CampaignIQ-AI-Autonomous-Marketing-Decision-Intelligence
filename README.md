@@ -386,7 +386,7 @@ the chosen one — precisely what `git log` cannot show.
 ## Install
 
 ```bash
-git clone https://github.com/NITISH-R-G/hackerrank-orchestrate-skills.git
+git clone https://github.com/Konda12/CampaignIQ-AI-Autonomous-Marketing-Decision-Intelligence.git
 cd hackerrank-orchestrate-skills
 pip install -e ".[dev]"
 python -m orchestrate_kit memory seed
@@ -600,7 +600,7 @@ weights, not asserted. See
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: <escape>third-party/orchestrate-kit-action@master</escape> # See THIRD_PARTY_NOTICES.md for original action source
+- uses: ./action
   with:
     path: "."
 ```
@@ -613,7 +613,7 @@ scraped from terminal text — see [`action/README.md`](./action/README.md).
 
 Not a claim it works: `.github/workflows/action-selftest.yml` runs this
 exact `uses:` line against this repository on every push, and the [Actions
-tab](https://github.com/NITISH-R-G/hackerrank-orchestrate-skills/actions/workflows/action-selftest.yml)
+tab](https://github.com/Konda12/CampaignIQ-AI-Autonomous-Marketing-Decision-Intelligence/actions/workflows/action-selftest.yml)
 shows the real, current result.
 
 ## Examples
