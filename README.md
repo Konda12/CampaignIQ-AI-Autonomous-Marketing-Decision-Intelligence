@@ -8,9 +8,9 @@ A prioritized, evidence-first plan for moving from the current scaffold toward a
 
 ## Current implementation status
 
-The repository now includes an official SQLite evidence adapter that joins case scopes, delivery records, campaign ads, qualifying outcome reports, secondary-metric reports, and ad limits. It applies request cutoffs, fails closed on missing or pending guardrails, and feeds confirmed candidates to the constrained allocator. CI downloads the public challenge data, verifies the Starbucks worked sample, runs the unit tests, generates output for all 500 scored requests, and validates the output contract. The reusable Amazon Nova Bedrock Converse client remains available for bounded creative-image interpretation and evidence-grounded narrative summaries.
+The repository now includes an official SQLite evidence adapter that joins case scopes, delivery records, campaign ads, qualifying outcome reports, secondary-metric reports, ad limits, randomized A/B arms, and video-segment metrics. It applies request cutoffs (including report settlement dates), fails closed on missing or pending guardrails, and feeds confirmed candidates to the constrained allocator. The adapter emits observed A/B arm comparisons when source evidence is available and video-segment recommendations based on playback retention and CTA-click rates. CI downloads the public challenge data, verifies the Starbucks worked sample, runs the unit tests, generates output for all 500 scored requests, and validates the output contract. The reusable Amazon Nova Bedrock Converse client remains available for bounded creative-image interpretation and evidence-grounded narrative summaries.
 
-**Important: the current 500-case run is an evidence-based allocation baseline, not a complete leaderboard-ready agent.** The latest CI run processed 500 requests, produced 670 funded placements, and passed structural/budget validation with zero validator issues. The Starbucks worked sample allocation also matches the official sample. Creative recommendations, completed/proposed A/B reasoning, deeper outcome reconciliation for every campaign-specific measurement definition, and independent semantic scoring remain incomplete. Nova is not allowed to invent metrics or override deterministic eligibility and budget checks; the Bedrock client is not yet wired into the full runner.
+**Important: the current 500-case run is an evidence-based allocation baseline, not a complete leaderboard-ready agent.** The latest CI run processed 500 requests, produced 670 funded placements, and passed structural/budget validation with zero validator issues. The Starbucks worked sample allocation also matches the official sample. The current creative layer is evidence-limited: it identifies video segments with the strongest observed CTA-click rate and lowest retention, but does not inspect visual frames or infer what appears on screen. A/B output reports observed arm differences only; it does not claim statistical significance or causal lift. Deeper outcome reconciliation for every campaign-specific measurement definition and independent semantic scoring remain incomplete. Nova is not yet wired into the full runner and cannot invent metrics or override deterministic eligibility and budget checks.
 
 ## Model experiments and evaluation methodology
 
@@ -51,13 +51,13 @@ The model ID is configurable because inference-profile availability varies by AW
 - `campaigniq/nova_bedrock.py` — bounded Nova text/vision client using the Bedrock Converse API.
 - `analyze_creative.py` — CLI for creative-image interpretation.
 - `campaigniq/metrics.py` — cutoff-aware report visibility, CPA and rate calculations.
-- `campaigniq/optimizer.py` — deterministic allocation over normalized, eligible, guardrail-passing placements with spend caps.
+- `campaigniq/optimizer.py` — deterministic allocation over normalized, eligible, guardrail-passing placements with spend caps.\n- `campaigniq/creative_evidence.py` — cutoff-aware A/B arm comparisons and video-segment engagement recommendations.
 - `campaigniq/validate.py` — output contract, case coverage, JSON-array and budget reconciliation checks.
 - `campaigniq/engine.py` — runner wired to the official SQLite evidence adapter.
 - `tests/` — unit tests; current synthetic tests do not establish official benchmark performance.
 
 ## Next required steps
 
-Extend the adapter with source-grounded A/B comparison analysis, creative/media inspection, and campaign-specific reconciliation rules. Expand the independent evaluator beyond CSV structure and budget arithmetic to recompute every metric, cap, eligibility decision, evidence reference, comparison, and creative claim. The current successful CI run is a strong integration milestone, not proof of a Top-100 rank.
+Add visual-frame inspection with the permitted creative assets, campaign-specific reconciliation rules, and stronger A/B statistical methods where assignment and sample-size assumptions support them. Expand the independent evaluator beyond CSV structure and budget arithmetic to recompute every metric, cap, eligibility decision, evidence reference, comparison, and creative claim. The current successful CI run is a strong integration milestone, not proof of a Top-100 rank.
 
 Never commit API keys, credentials, virtual environments, private files or data that competition rules prohibit publishing.
