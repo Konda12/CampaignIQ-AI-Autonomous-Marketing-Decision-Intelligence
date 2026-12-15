@@ -18,6 +18,10 @@ class OfficialSQLiteIntegrationTests(unittest.TestCase):
         by_key={(m["ad_variant_id"],m["scope"]["scope_id"]):m for m in metrics}
         self.assertFalse(by_key[("ad_13","scope_110")]["secondary"]["meets_limit"])
         self.assertEqual(by_key[("ad_12","scope_29")]["secondary"]["status"],"pending")
+        comparisons=json.loads(plan["comparisons_json"])
+        self.assertTrue(any(item["comparison_id"]=="ab-test_01" for item in comparisons))
+        creative=json.loads(plan["creative_recommendations_json"])
+        self.assertTrue(any(item["ad_id"]=="ad_13" for item in creative))
 
 if __name__=="__main__":
     unittest.main()
