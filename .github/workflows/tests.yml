@@ -13,6 +13,8 @@ jobs:
         with:
           python-version: "3.11"
       - name: Download official challenge evidence
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python download_dataset.py --out dataset
       - name: Inspect official SQLite schemas
         run: |
