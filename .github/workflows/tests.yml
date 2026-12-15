@@ -39,6 +39,13 @@ jobs:
         run: |
           python run.py --dataset dataset --output /tmp/campaigniq-output.csv
           python -m campaigniq.validate --requests dataset/marketing_requests.csv --output /tmp/campaigniq-output.csv
+          python -m campaigniq.evaluator --requests dataset/marketing_requests.csv --output /tmp/campaigniq-output.csv --dataset dataset --report /tmp/evaluation.md
+      - name: Upload independent evaluation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: campaigniq-evaluation-report
+          path: /tmp/evaluation.md
+          retention-days: 7
       - name: Upload 500-case output artifact
         uses: actions/upload-artifact@v4
         with:
