@@ -14,4 +14,4 @@ jobs:
       - name: Download official challenge dataset
         run: python download_dataset.py --out dataset
       - name: Print SQLite schemas and sample rows
-        run: python tools/schema_probe.py
+        run: PYTHONPATH=. python tools/schema_probe.py
