@@ -32,7 +32,8 @@ def parse_request_intent(request: dict) -> dict:
     directives = {
         "requires_visual_inspection": any(x in lower for x in (
             "actual clips", "actual art", "actual image", "image detail",
-            "visual cue", "timestamp", "media", "creative asset")),
+            "visual cue", "what appears on screen", "inspect the video",
+            "inspect the image", "visual frame", "frame content")),
         "requires_completed_ab_review": any(x in lower for x in (
             "completed trial", "completed test", "both arms", "assignment audit",
             "treatment", "comparison", "what changed")),
