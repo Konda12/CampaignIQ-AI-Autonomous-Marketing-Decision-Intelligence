@@ -49,6 +49,16 @@ def _select_report(rows, cutoff):
         return None,"pending"
     return None,"unavailable"
 
+def _campaign_brief(root, campaign_id):
+    """Retrieve the exact client brief by its declared Campaign ID."""
+    folder=Path(root)/"campaign_briefs"
+    if not folder.exists(): return None, None
+    for path in sorted(folder.glob("*.md")):
+        content=path.read_text(encoding="utf-8")
+        if f"`{campaign_id}`" in content or f"`{campaign_id.lower()}`" in content:
+            return path, content
+    return None, None
+
 def _load_requests(path):
     with Path(path).open("r",encoding="utf-8-sig",newline="") as f:
         reader=csv.DictReader(f)
@@ -70,6 +80,7 @@ def build_plan(request, root):
     deliveries=[r for r in _table(root,"delivery_report.sqlite","delivery_report")
                 if r["scope_id"] in scope_ids and _day(r.get("delivery_date")) and _day(r["delivery_date"])<=cutoff]
     ads={r["ad_id"]:r for r in _table(root,"ads.sqlite","ads")}
+    brief_path, brief_text = _campaign_brief(root, campaign_id)
     outcomes=_table(root,"outcome_reports.sqlite","outcome_reports")
     secondary=_table(root,"secondary_reports.sqlite","secondary_reports")
     limits=_table(root,"ad_limits.sqlite","ad_limits")
@@ -82,6 +93,11 @@ def build_plan(request, root):
             by_key[(d["ad_id"],d["scope_id"])].append(d)
 
     metrics,evidence,candidates=[],[],[]
+    if brief_path:
+        heading=next((line.strip("# ").strip() for line in brief_text.splitlines()
+                      if line.startswith("# ")), brief_path.stem)
+        evidence.append({"source_id":f"campaign-brief:{brief_path.stem}",
+                         "detail":f"Retrieved client campaign brief: {heading}."})
     for (ad_id,scope_id),group in sorted(by_key.items()):
         scope=scope_by_id[scope_id]
         spend=round(sum(float(d.get("spend_usd") or 0) for d in group),2)
@@ -214,6 +230,7 @@ def build_plan(request, root):
         "a settled qualifying-outcome report, a confirmed secondary metric that passes the stated limit, "
         "and available scope/ad capacity. Unsupported or pending placements receive no budget. "
         f"Request-specific instructions detected: {', '.join(active_directives) if active_directives else 'none'}. "
+        f"{'Client brief: ' + brief_path.name + '. ' if brief_path else 'Client brief not found. '}"
         f"{'Budget held unallocated because: ' + '; '.join(unresolved) + '.' if unresolved else ''}")
     return {"case_id":case_id,"allocations_json":json.dumps(allocations,separators=(",",":")),
         "unallocated_budget_usd":f"{unallocated:.2f}",
