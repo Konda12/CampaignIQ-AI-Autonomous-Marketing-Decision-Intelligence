@@ -1,3 +1,14 @@
+## Orchestrate Kit upstream source and action
+
+This repository contains an adapted copy of the Orchestrate Kit project, originally published at:
+https://github.com/NITISH-R-G/hackerrank-orchestrate-skills
+
+The upstream repository is the source of the imported toolkit and composite GitHub Action. The action implementation is included locally under [action/](./action) and is invoked with `uses: ./action` in this repository. **Manasa (Konda12) is the maintainer of this adaptation**, not the original author of the upstream material.
+
+The upstream source attribution and applicable license notices are retained here. Do not remove this acknowledgement when redistributing the imported material.
+
+---
+
 # Third-party notices
 
 ## TencentDB Agent Memory
