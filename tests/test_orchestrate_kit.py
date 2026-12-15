@@ -48,7 +48,7 @@ class OrchestrateKitTests(unittest.TestCase):
     def test_audit_detects_budget_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "r.csv").write_text("case_id,budget_usd\\nc1,100\\n")
+            (root / "r.csv").write_text("case_id,budget_usd\nc1,100\n")
             row = ["c1", '[{"allocation_usd":25}]', "80", "[]", "[]", "[]", "[]", "test"]
             with (root / "o.csv").open("w", newline="") as f:
                 writer = csv.writer(f)
