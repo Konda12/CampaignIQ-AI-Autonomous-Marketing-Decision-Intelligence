@@ -17,7 +17,7 @@
           "secondary_meets_limit": true,
           "primary_value": 2,
           "max_additional_usd": 30,
-          "scope_cap_usd": 30,
+          "scope_cap_usd": 100,
           "ad_cap_usd": 30
         },
         {
@@ -62,7 +62,7 @@
           "secondary_meets_limit": true,
           "primary_value": 10,
           "max_additional_usd": 20,
-          "scope_cap_usd": 20,
+          "scope_cap_usd": 100,
           "ad_cap_usd": 20
         },
         {
