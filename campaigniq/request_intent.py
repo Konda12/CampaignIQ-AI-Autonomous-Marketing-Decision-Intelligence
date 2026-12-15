@@ -17,7 +17,14 @@ DATE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
 def parse_request_intent(request: dict) -> dict:
     question = str(request.get("question") or "")
     lower = question.lower()
-    signed_terms = {ad.lower(): float(value) for ad, value in AD_VALUE.findall(question)}
+    signed_terms = {}
+    matches = list(re.finditer(r"(ad_\\d+)", question, re.I))
+    for index, match in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(question)
+        segment = question[match.end():end]
+        amount = MONEY.search(segment)
+        if amount:
+            signed_terms[match.group(1).lower()] = float(amount.group(1).replace(",", ""))
     amounts = [float(x.replace(",", "")) for x in MONEY.findall(question)]
     minimum = MIN_OUTCOMES.search(question)
     refs = sorted(set(x.lower() for x in REFERENCE.findall(question)))
