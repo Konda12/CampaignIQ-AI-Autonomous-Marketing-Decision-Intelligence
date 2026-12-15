@@ -58,7 +58,7 @@ The model ID is configurable because inference-profile availability varies by AW
 
 ## Orchestrate engineering toolkit
 
-CampaignIQ now includes a credited integration guide for Nitish R.G.’s MIT-licensed [Orchestrate Kit](https://github.com/NITISH-R-G/hackerrank-orchestrate-skills). It documents how to bring the complete upstream toolkit in as a Git submodule, install it, run its evaluator/self-tests, and apply its audit and interview workflows without weakening CampaignIQ’s deterministic budget and evidence rules. See [docs/ORCHESTRATE_KIT_INTEGRATION.md](docs/ORCHESTRATE_KIT_INTEGRATION.md). The upstream source remains attributed to its original maintainer; it has not been copied into this repository by this commit.
+CampaignIQ includes a credited integration guide and fetch script for Nitish R.G.’s MIT-licensed [Orchestrate Kit](https://github.com/NITISH-R-G/hackerrank-orchestrate-skills). Run `bash scripts/fetch_orchestrate_kit.sh` to clone the complete upstream toolkit into the ignored `tools/orchestrate-kit/` directory, then install it with `python -m pip install -e "tools/orchestrate-kit[dev]"`. The upstream source retains its own Git history and attribution; it is fetched reproducibly rather than copied into this repository. See [docs/ORCHESTRATE_KIT_INTEGRATION.md](docs/ORCHESTRATE_KIT_INTEGRATION.md).
 
 ## Next required step
 
