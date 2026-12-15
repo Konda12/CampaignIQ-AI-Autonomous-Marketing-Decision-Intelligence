@@ -1,0 +1,16 @@
+# Local checkout of the upstream Orchestrate Kit (fetched by the helper script)
+/tools/orchestrate-kit/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Local challenge data and generated reports
+dataset/
+schema_report.json
+output.csv
