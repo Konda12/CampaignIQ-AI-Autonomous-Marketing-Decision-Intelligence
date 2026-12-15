@@ -18,7 +18,7 @@ def parse_request_intent(request: dict) -> dict:
     question = str(request.get("question") or "")
     lower = question.lower()
     signed_terms = {}
-    matches = list(re.finditer(r"(ad_\\d+)", question, re.I))
+    matches = list(re.finditer(r"(ad_\d+)", question, re.I))
     for index, match in enumerate(matches):
         end = matches[index + 1].start() if index + 1 < len(matches) else len(question)
         segment = question[match.end():end]
