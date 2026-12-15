@@ -39,8 +39,9 @@ def _score(candidate, objective):
     else:
         raise ValueError(f"Unsupported objective: {objective}")
 
-    # Shrink uncertain estimates toward zero. Missing confidence is deliberately
-    # treated as fully unverified rather than silently assumed to be 1.0.
+    # Shrink uncertain estimates toward zero. The 1.0 default preserves
+    # compatibility with existing normalized candidate producers; the official
+    # evidence adapter should always provide an explicit confidence value.
     confidence = candidate.get("confidence", 1.0)
     try:
         confidence = float(confidence)
