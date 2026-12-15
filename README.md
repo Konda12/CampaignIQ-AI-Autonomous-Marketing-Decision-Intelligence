@@ -56,6 +56,10 @@ The model ID is configurable because inference-profile availability varies by AW
 - `campaigniq/engine.py` — conservative CSV pipeline pending official source adapter completion.
 - `tests/` — unit tests; current synthetic tests do not establish official benchmark performance.
 
+## Orchestrate engineering toolkit
+
+CampaignIQ now includes a credited integration guide for Nitish R.G.’s MIT-licensed [Orchestrate Kit](https://github.com/NITISH-R-G/hackerrank-orchestrate-skills). It documents how to bring the complete upstream toolkit in as a Git submodule, install it, run its evaluator/self-tests, and apply its audit and interview workflows without weakening CampaignIQ’s deterministic budget and evidence rules. See [docs/ORCHESTRATE_KIT_INTEGRATION.md](docs/ORCHESTRATE_KIT_INTEGRATION.md). The upstream source remains attributed to its original maintainer; it has not been copied into this repository by this commit.
+
 ## Next required step
 
 Run the SQLite inventory command and review `schema_report.json`. Use the actual table/column names, foreign keys, source IDs and row cardinalities to implement and test source-specific joins. Only after those joins and cutoff rules are independently verified should the runner allocate budget and generate final per-case recommendations.
