@@ -11,6 +11,7 @@ from datetime import date
 from pathlib import Path
 from .metrics import cost_per_outcome, rate_percent
 from .optimizer import allocate_budget
+from .creative_evidence import build_comparisons, build_creative_recommendations
 
 @lru_cache(maxsize=None)
 def _table(root, filename, table):
@@ -70,6 +71,8 @@ def build_plan(request, root):
     outcomes=_table(root,"outcome_reports.sqlite","outcome_reports")
     secondary=_table(root,"secondary_reports.sqlite","secondary_reports")
     limits=_table(root,"ad_limits.sqlite","ad_limits")
+    ab_tests=_table(root,"ab_tests.sqlite","ab_tests")
+    video_segments=_table(root,"video_segment_metrics.sqlite","video_segment_metrics")
     by_key=defaultdict(list)
     for d in deliveries:
         ad=ads.get(d["ad_id"])
@@ -166,6 +169,13 @@ def build_plan(request, root):
                 "metric_name":metric_name_for_optimizer,"max_additional_usd":max_additional,
                 "scope_cap_usd":scope_cap,"ad_cap_usd":ad_cap,"campaign_id":campaign_id,"confidence":1.0})
 
+    comparisons, comparison_evidence = build_comparisons(request, deliveries, outcomes, ab_tests)
+    creative_recommendations, creative_evidence = build_creative_recommendations(
+        request, deliveries, list(ads.values()), video_segments
+    )
+    evidence.extend(comparison_evidence)
+    evidence.extend(creative_evidence)
+
     optimizer_objective=("maximize_outcomes" if request.get("objective")=="max_confirmed_outcomes"
                           else request.get("objective") or "cost_per_outcome")
     allocations,unallocated=allocate_budget(candidates,budget,objective=optimizer_objective,increment_usd=1.0)
@@ -175,7 +185,8 @@ def build_plan(request, root):
     return {"case_id":case_id,"allocations_json":json.dumps(allocations,separators=(",",":")),
         "unallocated_budget_usd":f"{unallocated:.2f}",
         "decision_metrics_json":json.dumps(metrics,separators=(",",":")),
-        "creative_recommendations_json":"[]","comparisons_json":"[]",
+        "creative_recommendations_json":json.dumps(creative_recommendations,separators=(",",":")),
+        "comparisons_json":json.dumps(comparisons,separators=(",",":")),
         "evidence_refs_json":json.dumps(evidence,separators=(",",":")),"rationale":rationale}
 
 def run_official(dataset_dir="dataset",output="output.csv"):
@@ -190,4 +201,4 @@ def run_official(dataset_dir="dataset",output="output.csv"):
     return {"requests_processed":len(plans),"output":str(target),
             "funded_placements":sum(len(json.loads(p["allocations_json"])) for p in plans),
             "status":"EVIDENCE_ADAPTER_BASELINE",
-            "warning":"Creative inspection and full A/B reasoning remain incomplete; allocations use confirmed outcome and secondary evidence only."}
+            "warning":"Creative recommendations use reported segment metrics only; visual asset inspection and statistical significance testing are not claimed."}
