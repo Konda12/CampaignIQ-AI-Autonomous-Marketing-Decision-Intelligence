@@ -250,13 +250,33 @@ def build_plan(request, root):
 def run_official(dataset_dir="dataset",output="output.csv"):
     root=Path(dataset_dir); requests=_load_requests(root/"marketing_requests.csv")
     plans=[build_plan(r,root) for r in requests]
+    trace_path=Path(output).with_name(Path(output).stem+".traces.jsonl")
+    trace_path.parent.mkdir(parents=True,exist_ok=True)
+    with trace_path.open("w",encoding="utf-8",newline="\\n") as trace_file:
+        for request, plan in zip(requests,plans):
+            intent=parse_request_intent(request)
+            trace={
+                "case_id":request["case_id"],
+                "steps":[
+                    {"tool":"retrieve_campaign_brief","status":"retrieved" if any(
+                        str(x.get("source_id","")).startswith("campaign-brief:") for x in json.loads(plan["evidence_refs_json"])
+                    ) else "not_found"},
+                    {"tool":"query_performance","evidence_refs":json.loads(plan["evidence_refs_json"])},
+                    {"tool":"inspect_creative_metrics","recommendations":json.loads(plan["creative_recommendations_json"])},
+                    {"tool":"compare_results","comparisons":json.loads(plan["comparisons_json"])},
+                    {"tool":"build_campaign_plan","allocations":json.loads(plan["allocations_json"]),
+                     "unallocated_budget_usd":plan["unallocated_budget_usd"],"rationale":plan["rationale"]}
+                ],
+                "request_intent":intent
+            }
+            trace_file.write(json.dumps(trace,separators=(",",":"))+"\\n")
     fields=["case_id","allocations_json","unallocated_budget_usd","decision_metrics_json",
             "creative_recommendations_json","comparisons_json","evidence_refs_json","rationale"]
     target=Path(output); target.parent.mkdir(parents=True,exist_ok=True)
     with target.open("w",encoding="utf-8",newline="") as f:
         writer=csv.DictWriter(f,fieldnames=fields,lineterminator="\n")
         writer.writeheader(); writer.writerows(plans)
-    return {"requests_processed":len(plans),"output":str(target),
+    return {"requests_processed":len(plans),"output":str(target),"trace_output":str(trace_path),
             "funded_placements":sum(len(json.loads(p["allocations_json"])) for p in plans),
             "status":"EVIDENCE_ADAPTER_BASELINE",
             "warning":"Creative recommendations use reported segment metrics only; visual asset inspection and statistical significance testing are not claimed."}
