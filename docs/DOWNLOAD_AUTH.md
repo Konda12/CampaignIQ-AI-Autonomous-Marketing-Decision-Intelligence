@@ -1,0 +1,1 @@
+The official dataset downloader uses the GitHub Actions workflow token when running in CI to avoid unauthenticated GitHub API rate limits. The token is supplied only through the workflow environment and is never written to files or logs.
