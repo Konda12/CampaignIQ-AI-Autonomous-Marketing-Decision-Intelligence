@@ -1,0 +1,1 @@
+The worked `case_01` fixture is in `dataset/sample_marketing_requests.csv`; the full scored request file uses a separate case ID namespace. The integration regression intentionally uses the worked sample fixture.
