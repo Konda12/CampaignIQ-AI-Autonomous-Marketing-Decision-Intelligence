@@ -4,6 +4,7 @@ import argparse, csv, json, sqlite3
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
+from .request_intent import parse_request_intent
 
 FIELDS = ["case_id","allocations_json","unallocated_budget_usd","decision_metrics_json",
           "creative_recommendations_json","comparisons_json","evidence_refs_json","rationale"]
@@ -50,6 +51,20 @@ def evaluate(requests_path, output_path, dataset):
                 errors.append(f"{key} is invalid JSON")
         allocs=parsed.get("allocations_json",[])
         metrics=parsed.get("decision_metrics_json",[])
+        intent=parse_request_intent(req)
+        directives=intent["directives"]
+        unsupported=[]
+        for key in ("requires_visual_inspection","requires_peer_benchmark",
+                    "requires_signed_booking_or_quote","no_partial_blocks",
+                    "one_full_budget_alternative"):
+            if directives.get(key): unsupported.append(key)
+        if directives.get("requires_return_window") and not any(
+            token in str(req.get("success_event") or "").lower()
+            for token in ("retained","return_window","kept")
+        ):
+            unsupported.append("requires_return_window")
+        if allocs and unsupported:
+            errors.append("funded despite unsupported critical instructions: "+", ".join(unsupported))
         refs=parsed.get("evidence_refs_json",[])
         if not isinstance(refs,list): refs=[]
         try: budget=round(float(req["budget_usd"])*100)
@@ -83,6 +98,9 @@ def evaluate(requests_path, output_path, dataset):
                     errors.append(f"{ad}/{sid}: secondary limit not confirmed/passing")
                 if pri.get("status")!="confirmed" or pri.get("value") is None:
                     errors.append(f"{ad}/{sid}: primary metric not confirmed")
+                minimum=intent.get("minimum_confirmed_outcomes")
+                if minimum is not None and int(m.get("qualifying_outcomes") or 0)<minimum:
+                    errors.append(f"{ad}/{sid}: below minimum confirmed outcomes ({minimum})")
             if scope:
                 cap=round(float(scope.get("max_spend_usd") or 0)*100)
                 if used_scope[sid]>cap: errors.append(f"{sid}: scope cap exceeded")
