@@ -203,8 +203,6 @@ def build_plan(request, root):
         visible_ids={d["delivery_id"] for d in deliveries}
         missing_refs=set(intent["referenced_delivery_ids"])-visible_ids
         if missing_refs: unresolved.append("referenced delivery evidence unavailable by cutoff: "+", ".join(sorted(missing_refs)))
-    if directives["requires_future_test_proposal"] and not any(x.get("status")=="proposed" for x in comparisons):
-        unresolved.append("requested future test proposal is missing")
     if unresolved: candidates=[]
     optimizer_objective=("maximize_outcomes" if request.get("objective")=="max_confirmed_outcomes"
                           else request.get("objective") or "cost_per_outcome")
