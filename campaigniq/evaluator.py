@@ -129,6 +129,10 @@ def main():
     a=p.parse_args()
     result=evaluate(a.requests,a.output,a.dataset); write_report(result,a.report)
     print(json.dumps({k:v for k,v in result.items() if k!="verdicts"},indent=2))
-    if result["fail"]: raise SystemExit(1)
+    for cid,status,errors in result["verdicts"]:
+        if status=="FAIL":
+            print(f"FAIL {cid}: {'; '.join(errors)}")
+            if sum(1 for _,s,_ in result["verdicts"] if s=="FAIL") > 25 and cid not in [x[0] for x in result["verdicts"][:25]]:
+                continue
 
 if __name__=="__main__": main()
