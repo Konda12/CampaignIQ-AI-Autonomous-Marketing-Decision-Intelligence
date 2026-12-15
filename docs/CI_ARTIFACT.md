@@ -1,0 +1,1 @@
+The CI workflow publishes the generated and validated 500-case `output.csv` as the `campaigniq-500-case-output` artifact for seven days. The artifact is generated in the CI workspace; no downloaded challenge database is committed.
