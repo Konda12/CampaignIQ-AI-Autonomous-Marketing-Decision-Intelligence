@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 
 MONEY = re.compile(r"\$(\d+(?:,\d{3})*(?:\.\d+)?)")
-AD_VALUE = re.compile(r"(ad_\d+)\s*(?:is|:)?\s*\$(\d+(?:\.\d+)?)", re.I)
+AD_VALUE = re.compile(r"(ad_\d+)\s*(?:(?:is|:|and)\s*)?\$(\d+(?:\.\d+)?)", re.I)
 MIN_OUTCOMES = re.compile(r"(?:at least|minimum of)\s+(\d+)\s+confirmed outcomes?", re.I)
 REFERENCE = re.compile(r"\b(delivery_\d+)\b", re.I)
 DATE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
