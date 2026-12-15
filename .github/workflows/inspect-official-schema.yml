@@ -1,0 +1,17 @@
+name: Inspect official challenge schemas
+on:
+  push:
+    branches: [feat/orchestrate-full-submission]
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download official challenge dataset
+        run: python download_dataset.py --out dataset
+      - name: Print SQLite schemas and sample rows
+        run: python tools/schema_probe.py
