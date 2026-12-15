@@ -41,6 +41,24 @@ jobs:
           python run.py --dataset dataset --output /tmp/campaigniq-output.csv
           python -m campaigniq.validate --requests dataset/marketing_requests.csv --output /tmp/campaigniq-output.csv
           python -m campaigniq.evaluator --requests dataset/marketing_requests.csv --output /tmp/campaigniq-output.csv --dataset dataset --report /tmp/evaluation.md
+      - name: Package runnable solution
+        if: always()
+        run: |
+          rm -rf /tmp/campaigniq-package
+          mkdir -p /tmp/campaigniq-package/evaluation
+          cp SOLUTION_README.md /tmp/campaigniq-package/README.md
+          cp requirements.txt run.py download_dataset.py analyze_creative.py /tmp/campaigniq-package/
+          cp -r campaigniq tests docs /tmp/campaigniq-package/
+          cp evaluation/usage_report.md /tmp/campaigniq-package/evaluation/usage_report.md
+          if [ -f /tmp/evaluation.md ]; then cp /tmp/evaluation.md /tmp/campaigniq-package/evaluation/evaluation.md; fi
+          (cd /tmp/campaigniq-package && zip -qr /tmp/code.zip .)
+      - name: Upload runnable code ZIP
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: campaigniq-code-zip
+          path: /tmp/code.zip
+          retention-days: 7
       - name: Upload independent evaluation report
         uses: actions/upload-artifact@v4
         with:
