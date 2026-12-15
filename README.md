@@ -6,7 +6,7 @@
 
 <p align="center"><b>Measure before you ship.</b></p>
 
-[![CI](https://github.com/NITISH-R-G/hackerrank-orchestrate-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/NITISH-R-G/hackerrank-orchestrate-skills/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/badge/maintained-by-Manasa-blue)](https://github.com/Konda12/CampaignIQ-AI-Autonomous-Marketing-Decision-Intelligence/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](./pyproject.toml)
 
@@ -14,7 +14,7 @@
   <img src="assets/readme/features.svg" alt="Four capability cards: eight agent skills, an evaluator that proves it can fail, an estimated scorer, and a submission checker" width="960">
 </p>
 
-**orchestrate-kit** is an unofficial toolkit for HackerRank Orchestrate: eight agent skills for the 24-hour challenge, an evaluator that proves its own audits can fail, and an estimated scorer for HackerRank's four published signals. It is not affiliated with HackerRank.
+**Maintainer: Manasa (Konda12).** This repository is maintained and adapted by Manasa. Third-party source acknowledgements are listed in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).\n\n**orchestrate-kit** is an unofficial toolkit for HackerRank Orchestrate: eight agent skills for the 24-hour challenge, an evaluator that proves its own audits can fail, and an estimated scorer for HackerRank's four published signals. It is not affiliated with HackerRank.
 
 <p align="center">
   <img src="assets/readme/results.svg" alt="Measured results: selftest caught 10 of 10 injected defects and kept 3 of 3 benign cases quiet; audit passed 8 checks; 195 tests; published score weights 10, 30, 30 and 30 percent" width="960">
@@ -88,10 +88,10 @@ HackerRank's published formula is `Final = 0.10 x Chat + 0.30 x Interview + 0.30
 The May 2026 support-triage round, the June 2026 multi-modal claims round, the August 2026 message-notification router, and the September 2026 "Buy or Wait" financial round. Each one's requirements and procedures are in [`skills/orchestrate-build/references/past-problems.md`](skills/orchestrate-build/references/past-problems.md).
 
 **Which AI coding tools can use these skills?**
-Claude Code (installed by script), and any agent that reads `AGENTS.md` (Codex, Cursor, GitHub Copilot, Gemini CLI and others). Start with [`skills/INDEX.md`](skills/INDEX.md).
+AI coding environments that read `AGENTS.md`, including Codex, Cursor, GitHub Copilot, Gemini CLI and others. Start with [`skills/INDEX.md`](skills/INDEX.md).
 
-**How do I install the skills for Claude Code?**
-On Windows, run `scripts/install-skills.ps1`. On macOS or Linux, run `scripts/install-skills.sh`. Both copy every skill into `~/.claude/skills`. Use `--dest` (or `-Dest`) for another skills folder.
+**How do I install the skills?**
+On Windows, run `scripts/install-skills.ps1`. On macOS or Linux, run `scripts/install-skills.sh`. Both copy every skill into the default skills directory. Use `--dest` (or `-Dest`) to choose another skills folder.
 
 **Where do I start?**
 Read [`skills/orchestrate/SKILL.md`](skills/orchestrate/SKILL.md). It has the phase order and what to do when a step fails.
@@ -104,7 +104,7 @@ Yes. `skills/orchestrate-package/scripts/package_submission.py` checks the outpu
 
 ## Orchestrate skills (start here)
 
-Eight Claude Code skills in `skills/`. Install by copying each folder into `~/.claude/skills/`.
+Eight reusable agent skills in `skills/`. Install by copying each folder into your agent's skills directory.
 
 | Skill | Run it when |
 |---|---|
@@ -119,7 +119,7 @@ Eight Claude Code skills in `skills/`. Install by copying each folder into `~/.c
 
 Order: `orchestrate` -> `orchestrate-build` -> `orchestrate-test-fix` -> `orchestrate-submit`, with `orchestrate-interview` running in parallel from mid-build.
 
-**Works in any agent.** The skills are plain markdown. `AGENTS.md` is the shared entry point for Codex, Cursor, Copilot and others; `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.cursor/rules/` point to it. Install into Claude Code with `scripts/install-skills.ps1` or `scripts/install-skills.sh`, or into any other skills folder with `--dest`. See `skills/INDEX.md`.
+**Works in any agent.** The skills are plain markdown. `AGENTS.md` is the shared entry point for Codex, Cursor, Copilot and others; agent-specific instruction files point to it. Install with `scripts/install-skills.ps1` or `scripts/install-skills.sh`, or choose any skills folder with `--dest`. See `skills/INDEX.md`.
 
 | This repo gives you | Targets |
 |---|---|
@@ -133,7 +133,7 @@ Nothing here claims to be general AI-engineering infrastructure. It
 targets one leaderboard.
 
 ```bash
-git clone https://github.com/NITISH-R-G/hackerrank-orchestrate-skills.git
+git clone https://github.com/Konda12/CampaignIQ-AI-Autonomous-Marketing-Decision-Intelligence.git
 cd hackerrank-orchestrate-skills
 pip install -e .
 python -m orchestrate_kit memory seed
@@ -531,7 +531,7 @@ and each produced a clean, confirming result.
 
 ## The 8 Agent Skills
 
-Drop-in skills for Claude Code, Codex, Cursor, Copilot and any agent that reads `AGENTS.md`. Start with [`skills/INDEX.md`](skills/INDEX.md).
+Drop-in skills for Codex, Cursor, Copilot and any agent that reads `AGENTS.md`. Start with [`skills/INDEX.md`](skills/INDEX.md).
 
 | Skill | Use it when |
 |---|---|
@@ -600,7 +600,7 @@ weights, not asserted. See
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: NITISH-R-G/hackerrank-orchestrate-skills/action@master
+- uses: <escape>third-party/orchestrate-kit-action@master</escape> # See THIRD_PARTY_NOTICES.md for original action source
   with:
     path: "."
 ```
@@ -646,7 +646,7 @@ Coverage is measured the same way: **72%** total
 | Tested platforms | Ubuntu, Windows (CI matrix — Windows is there on purpose: a Windows-only path bug has already shipped once) |
 | Runtime dependencies | 0 |
 | Tests | 57, plus the example plugin's own 16 |
-| Self-audit | Every CI run evaluates, self-tests, and interviews-against THIS repo — the `dogfood-self-audit` artifact on any run's [Actions tab](https://github.com/NITISH-R-G/hackerrank-orchestrate-skills/actions) is `orchestrate evaluate .` / `selftest` / `mentor` / `interview`'s real, current output, not a claim |
+| Self-audit | Every CI run evaluates, self-tests, and interviews-against THIS repo — the `dogfood-self-audit` artifact on any run's [Actions tab](https://github.com/Konda12/CampaignIQ-AI-Autonomous-Marketing-Decision-Intelligence/actions) is `orchestrate evaluate .` / `selftest` / `mentor` / `interview`'s real, current output, not a claim |
 | Changelog | [CHANGELOG.md](./CHANGELOG.md) |
 | Roadmap | [ROADMAP.md](./ROADMAP.md) |
 | Security policy | [SECURITY.md](./SECURITY.md) |
