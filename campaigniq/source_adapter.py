@@ -53,7 +53,7 @@ def _load_requests(path):
     with Path(path).open("r",encoding="utf-8-sig",newline="") as f:
         reader=csv.DictReader(f)
         required={"case_id","campaign_id","as_of","budget_usd","objective","success_event",
-                  "secondary_metric","secondary_operator","secondary_limit_pct"}
+                  "secondary_metric","secondary_operator","secondary_limit_pct","question"}
         missing=required-set(reader.fieldnames or [])
         if missing: raise ValueError(f"Request CSV missing columns: {sorted(missing)}")
         return list(reader)
@@ -133,10 +133,20 @@ def build_plan(request, root):
         elif objective=="net_value":
             value=request.get("outcome_value_usd")
             incentive=float(request.get("incentive_cost_usd") or 0)
-            if value not in (None,"") and outcome_status=="confirmed" and spend>0:
+            signed_value = intent["signed_contribution_per_unit_usd_by_ad"].get(ad_id)
+            if signed_value is not None and outcome_status=="confirmed":
+                primary_value=round(signed_value*outcome_count-spend,2)
+                primary_name="signed_net_contribution_usd"
+                primary_unit="USD"
+            elif value not in (None,"") and outcome_status=="confirmed" and spend>0:
                 primary_value=((float(value)-incentive)*outcome_count-spend)/spend
-            else: primary_value=None
-            primary={"name":"net_contribution_per_dollar","value":primary_value,"unit":"ratio",
+                primary_name="net_contribution_per_dollar"
+                primary_unit="ratio"
+            else:
+                primary_value=None
+                primary_name="net_contribution_per_dollar"
+                primary_unit="ratio"
+            primary={"name":primary_name,"value":primary_value,"unit":primary_unit,
                      "status":"confirmed" if primary_value is not None else "unavailable"}
             metric_name_for_optimizer="net_value"
         else:
@@ -151,8 +161,11 @@ def build_plan(request, root):
         ad_cap=float(valid_limits[0]["max_spend_usd"]) if valid_limits else float(scope.get("max_spend_usd") or 0)
         scope_cap=float(scope.get("max_spend_usd") or 0)
         max_additional=max(0.0,min(ad_cap,scope_cap))
+        minimum_outcomes=intent["minimum_confirmed_outcomes"]
+        minimum_ok=(minimum_outcomes is None or
+                    (outcome_status=="confirmed" and outcome_count>=minimum_outcomes))
         can_fund=(bool(scope.get("eligible")) and max_additional>0 and outcome_status=="confirmed"
-                  and primary_value is not None and meets is True)
+                  and primary_value is not None and meets is True and minimum_ok)
         metrics.append({
             "ad_variant_id":ad_id,"scope":{"scope_id":scope_id},"spend_usd":spend,
             "qualifying_outcomes":outcome_count if outcome_status=="confirmed" else None,
@@ -178,14 +191,32 @@ def build_plan(request, root):
     evidence.extend(comparison_evidence)
     evidence.extend(creative_evidence)
 
+    unresolved=[]
+    directives=intent["directives"]
+    if directives["requires_visual_inspection"]: unresolved.append("visual creative inspection is not connected to the scored planner")
+    if directives["requires_peer_benchmark"]: unresolved.append("peer benchmark retrieval is not implemented")
+    if directives["requires_signed_booking_or_quote"]: unresolved.append("signed booking/quote reconciliation is not implemented")
+    if directives["no_partial_blocks"]: unresolved.append("whole-block booking constraints are not implemented")
+    if directives["one_full_budget_alternative"]: unresolved.append("single full-budget alternative constraint is not implemented")
+    if directives["requires_return_window"]: unresolved.append("product return-window reconciliation is not implemented")
+    if directives["requires_reference_delivery_reconciliation"]:
+        visible_ids={d["delivery_id"] for d in deliveries}
+        missing_refs=set(intent["referenced_delivery_ids"])-visible_ids
+        if missing_refs: unresolved.append("referenced delivery evidence unavailable by cutoff: "+", ".join(sorted(missing_refs)))
+    if directives["requires_future_test_proposal"] and not any(x.get("status")=="proposed" for x in comparisons):
+        unresolved.append("requested future test proposal is missing")
+    if unresolved: candidates=[]
     optimizer_objective=("maximize_outcomes" if request.get("objective")=="max_confirmed_outcomes"
                           else request.get("objective") or "cost_per_outcome")
+    if intent["signed_contribution_per_unit_usd_by_ad"] and request.get("objective")=="net_value":
+        optimizer_objective="net_value"
     allocations,unallocated=allocate_budget(candidates,budget,objective=optimizer_objective,increment_usd=1.0)
     active_directives = [name for name, enabled in intent["directives"].items() if enabled]
     rationale=(f"Evidence-first plan as of {request['as_of']}: funded placements require an eligible campaign scope, "
         "a settled qualifying-outcome report, a confirmed secondary metric that passes the stated limit, "
         "and available scope/ad capacity. Unsupported or pending placements receive no budget. "
-        f"Request-specific instructions detected: {', '.join(active_directives) if active_directives else 'none'}.")
+        f"Request-specific instructions detected: {', '.join(active_directives) if active_directives else 'none'}. "
+        f"{'Budget held unallocated because: ' + '; '.join(unresolved) + '.' if unresolved else ''}")
     return {"case_id":case_id,"allocations_json":json.dumps(allocations,separators=(",",":")),
         "unallocated_budget_usd":f"{unallocated:.2f}",
         "decision_metrics_json":json.dumps(metrics,separators=(",",":")),
